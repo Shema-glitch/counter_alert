@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ConciergeBell } from 'lucide-react';
+import { ConciergeBell, AlertTriangle } from 'lucide-react';
 import { CountdownTimer } from './countdown-timer';
 import { AnimatedCheck } from '../icons/animated-check';
 
@@ -31,6 +31,10 @@ export default function TabletView() {
     setStatus('requested');
   };
 
+  const handleImmediateAssistance = () => {
+    setStatus('confirmed');
+  }
+
   const renderContent = () => {
     switch (status) {
       case 'requested':
@@ -46,11 +50,15 @@ export default function TabletView() {
               }}
             />
             <h2 className="mt-8 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
-              Help is on the way!
+              Coming in a bit...
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
               We've notified our staff. Someone will be with you shortly.
             </p>
+            <Button variant="link" className="mt-6 text-base text-muted-foreground" onClick={handleImmediateAssistance}>
+              <AlertTriangle className="mr-2 h-5 w-5" />
+              In a rush? Tap here for immediate assistance.
+            </Button>
           </div>
         );
       case 'confirmed':
