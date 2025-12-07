@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { ConciergeBell, AlertTriangle } from 'lucide-react';
+import { Dumbbell, AlertTriangle, UserCheck } from 'lucide-react';
 import { CountdownTimer } from './countdown-timer';
 import { AnimatedCheck } from '../icons/animated-check';
 import {
@@ -30,27 +30,29 @@ export default function TabletView() {
   useEffect(() => {
     if (!firestore || !requestId) return;
 
-    const unsub = onSnapshot(doc(firestore, 'help-requests', requestId), (doc) => {
-      const request = doc.data() as HelpRequest;
-      if (request?.status === 'acknowledged') {
-        setStatus('confirmed');
+    const unsub = onSnapshot(
+      doc(firestore, 'help-requests', requestId),
+      (doc) => {
+        const request = doc.data() as HelpRequest;
+        if (request?.status === 'acknowledged') {
+          setStatus('confirmed');
+        }
+        if (request?.status === 'resolved') {
+          setStatus('resolved');
+        }
       }
-      if (request?.status === 'resolved') {
-        setStatus('resolved');
-      }
-    });
+    );
 
     return () => unsub();
   }, [firestore, requestId]);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    if (status === 'confirmed' || status === 'resolved') {
-      const resetTime = status === 'confirmed' ? 10000 : 5000;
+    if (status === 'resolved') {
       timer = setTimeout(() => {
         setStatus('idle');
         setRequestId(null);
-      }, resetTime);
+      }, 5000);
     }
     return () => clearTimeout(timer);
   }, [status]);
@@ -59,7 +61,9 @@ export default function TabletView() {
     if (!firestore) return null;
     try {
       const docRef = await addDoc(collection(firestore, 'help-requests'), {
-        location: `Counter ${Math.floor(Math.random() * 5) + 1}`,
+        location: `Member at ${
+          ['Reception', 'Weights Floor', 'Cardio Zone', 'Studio 1', 'Changing Room'][Math.floor(Math.random() * 5)]
+        }`,
         timestamp: serverTimestamp(),
         status: 'new',
         priority: priority,
@@ -72,7 +76,7 @@ export default function TabletView() {
       return null;
     }
   };
-  
+
   const handleRequestHelp = async () => {
     setStatus('requested');
     await createHelpRequest('normal');
@@ -80,13 +84,23 @@ export default function TabletView() {
 
   const handleImmediateAssistance = async () => {
     if (!firestore) return;
-    setStatus('requested'); // Go to countdown even for urgent
+    setStatus('requested'); // Re-trigger countdown/waiting UI
     if (requestId) {
       const requestDoc = doc(firestore, 'help-requests', requestId);
       await updateDoc(requestDoc, { priority: 'urgent' });
     } else {
       await createHelpRequest('urgent');
     }
+  };
+
+  const handleCancelRequest = async () => {
+    if (requestId && firestore) {
+      // We'll mark as resolved to take it out of the queue
+      const requestDoc = doc(firestore, 'help-requests', requestId);
+      await updateDoc(requestDoc, { status: 'resolved' });
+    }
+    setStatus('idle');
+    setRequestId(null);
   };
 
   const renderContent = () => {
@@ -101,8 +115,8 @@ export default function TabletView() {
               duration={20}
               onComplete={() => setStatus('waiting')}
             />
-            <h2 className="mt-8 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
-              Coming right away...
+            <h2 className="mt-8 text-4xl font-bold tracking-tight uppercase sm:text-5xl md:text-6xl">
+              Request Sent
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
               We've notified our staff. Someone will be with you shortly.
@@ -110,12 +124,13 @@ export default function TabletView() {
             <Button
               variant="outline"
               size="lg"
-              className="mt-8 border-accent text-accent-foreground bg-accent/10 hover:bg-accent/20"
+              className="mt-8 border-primary text-primary bg-transparent hover:bg-primary/10"
               onClick={handleImmediateAssistance}
             >
               <AlertTriangle className="mr-2 h-5 w-5" />
               Need help right away?
             </Button>
+             <Button variant="link" onClick={handleCancelRequest} className="mt-4 text-muted-foreground">Cancel Request</Button>
           </div>
         );
       case 'waiting':
@@ -124,22 +139,23 @@ export default function TabletView() {
             key="waiting"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
-            <ConciergeBell className="w-32 h-32 text-primary animate-pulse" />
-            <h2 className="mt-6 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
+            <UserCheck className="w-32 h-32 text-primary animate-pulse" />
+            <h2 className="mt-6 text-4xl font-bold tracking-tight uppercase sm:text-5xl md:text-6xl">
               Waiting for assistance
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              Thank you for your patience. A staff member is being located.
+              Thank you for your patience. A team member is being located.
             </p>
-             <Button
-              variant="outline"
+            <Button
+              variant="destructive"
               size="lg"
-              className="mt-8 border-accent text-accent-foreground bg-accent/10 hover:bg-accent/20"
+              className="mt-8"
               onClick={handleImmediateAssistance}
             >
               <AlertTriangle className="mr-2 h-5 w-5" />
               This is taking too long
             </Button>
+            <Button variant="link" onClick={handleCancelRequest} className="mt-4 text-muted-foreground">Cancel Request</Button>
           </div>
         );
       case 'confirmed':
@@ -148,12 +164,12 @@ export default function TabletView() {
             key="confirmed"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
-            <AnimatedCheck className="w-32 h-32 text-accent" />
-            <h2 className="mt-6 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
+            <AnimatedCheck className="w-32 h-32 text-primary" />
+            <h2 className="mt-6 text-4xl font-bold tracking-tight uppercase sm:text-5xl md:text-6xl">
               Help is on the way!
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              Our staff has acknowledged your request and is coming to assist you.
+              A SOHO team member has acknowledged your request.
             </p>
           </div>
         );
@@ -164,11 +180,11 @@ export default function TabletView() {
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
             <AnimatedCheck className="w-32 h-32 text-primary" />
-            <h2 className="mt-6 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
+            <h2 className="mt-6 text-4xl font-bold tracking-tight uppercase sm:text-5xl md:text-6xl">
               All set!
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              We hope you found the help you needed.
+              Enjoy your workout!
             </p>
           </div>
         );
@@ -185,12 +201,12 @@ export default function TabletView() {
               style={{ animation: 'pulse-light 2.5s infinite' }}
             >
               <div className="flex flex-col items-center">
-                <ConciergeBell className="h-24 w-24" />
-                <span className="mt-4 text-3xl font-bold">Need Help?</span>
+                <Dumbbell className="h-24 w-24" />
+                <span className="mt-4 text-3xl font-bold uppercase">Need Help?</span>
               </div>
             </Button>
             <p className="mt-8 text-lg text-muted-foreground">
-              Press the button to call a staff member.
+              Press the button to call a team member.
             </p>
           </div>
         );
