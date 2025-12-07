@@ -198,14 +198,21 @@ export default function TabletView() {
             key="idle"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
+            <Image
+              src="/images/sogo_2(1).png"
+              alt="SOHO Fitness Logo"
+              width={100}
+              height={70}
+              className="mb-8 filter invert"
+            />
             <Button
               onClick={handleRequestHelp}
-              className="relative w-64 h-64 rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-primary/90"
+              className="relative w-80 h-80 rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-primary/90"
               style={{ animation: 'pulse-light 2.5s infinite' }}
             >
               <div className="flex flex-col items-center">
-                <Dumbbell className="h-24 w-24" />
-                <span className="mt-4 text-3xl font-bold uppercase">Need Help?</span>
+                <Dumbbell className="h-36 w-36" />
+                <span className="mt-4 text-4xl font-bold uppercase">Need Help?</span>
               </div>
             </Button>
             <p className="mt-8 text-lg text-muted-foreground">
@@ -218,15 +225,6 @@ export default function TabletView() {
 
   return (
     <div className="relative flex flex-col h-full w-full items-center justify-center p-4">
-       <div className="absolute top-8 left-8">
-          <Image
-            src="https://static.wixstatic.com/media/168c57_a4e7bdbeeac2415b87f9acb365a6038b~mv2.png/v1/fill/w_81,h_57,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/168c57_a4e7bdbeeac2415b87f9acb365a6038b~mv2.png"
-            alt="SOHO Fitness Logo"
-            width={60}
-            height={42}
-            className="filter invert"
-          />
-      </div>
       {renderContent()}
     </div>
   );
