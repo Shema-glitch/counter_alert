@@ -34,10 +34,12 @@ export default function TabletView() {
       doc(firestore, 'help-requests', requestId),
       (doc) => {
         const request = doc.data() as HelpRequest;
-        if (request?.status === 'acknowledged') {
+        if (!doc.exists() || !request) return;
+
+        if (request.status === 'acknowledged') {
           setStatus('confirmed');
         }
-        if (request?.status === 'resolved') {
+        if (request.status === 'resolved') {
           setStatus('resolved');
         }
       }
@@ -48,14 +50,14 @@ export default function TabletView() {
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    if (status === 'resolved') {
+    if (status === 'resolved' && requestId) {
       timer = setTimeout(() => {
         setStatus('idle');
         setRequestId(null);
       }, 5000);
     }
     return () => clearTimeout(timer);
-  }, [status]);
+  }, [status, requestId]);
 
   const createHelpRequest = async (priority: Priority) => {
     if (!firestore) return null;

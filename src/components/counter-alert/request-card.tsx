@@ -50,7 +50,7 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
       variant: 'secondary',
       text: 'Resolved',
       icon: <CheckCheck className="mr-2 h-4 w-4" />,
-      cardClass: 'bg-muted/50 border-dashed',
+      cardClass: 'bg-muted/50 border-dashed opacity-50',
     },
   };
 
