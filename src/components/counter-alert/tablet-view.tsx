@@ -80,16 +80,13 @@ export default function TabletView() {
 
   const handleImmediateAssistance = async () => {
     if (!firestore) return;
+    setStatus('requested'); // Go to countdown even for urgent
     if (requestId) {
-      // If a 'normal' request is already in flight, upgrade it to 'urgent'
       const requestDoc = doc(firestore, 'help-requests', requestId);
       await updateDoc(requestDoc, { priority: 'urgent' });
     } else {
-      // Otherwise, create a new 'urgent' request
       await createHelpRequest('urgent');
     }
-    // We can show immediate confirmation for urgent requests
-    setStatus('confirmed');
   };
 
   const renderContent = () => {
@@ -134,6 +131,15 @@ export default function TabletView() {
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
               Thank you for your patience. A staff member is being located.
             </p>
+             <Button
+              variant="outline"
+              size="lg"
+              className="mt-8 border-accent text-accent-foreground bg-accent/10 hover:bg-accent/20"
+              onClick={handleImmediateAssistance}
+            >
+              <AlertTriangle className="mr-2 h-5 w-5" />
+              This is taking too long
+            </Button>
           </div>
         );
       case 'confirmed':
@@ -144,10 +150,10 @@ export default function TabletView() {
           >
             <AnimatedCheck className="w-32 h-32 text-accent" />
             <h2 className="mt-6 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
-              He's here!
+              Help is on the way!
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              Our staff has acknowledged your request.
+              Our staff has acknowledged your request and is coming to assist you.
             </p>
           </div>
         );
