@@ -12,12 +12,21 @@ import { Badge } from '@/components/ui/badge';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, doc, getFirestore, updateDoc } from 'firebase/firestore';
 import { useFirebase } from '@/firebase/provider';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 export default function StaffView() {
   const { toast } = useToast();
   const { app } = useFirebase();
   const firestore = useMemo(() => app && getFirestore(app), [app]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  
+  // Preload the audio to avoid delays
+  useEffect(() => {
+    if (typeof Audio !== 'undefined') {
+        audioRef.current = new Audio('https://cdn.freesound.org/previews/242/242857_4284969-lq.mp3');
+        audioRef.current.load();
+    }
+  }, []);
 
   const requestsQuery = useMemo(() => {
     if (!firestore) return null;
@@ -25,6 +34,28 @@ export default function StaffView() {
   }, [firestore]);
 
   const { data: requests = [], loading } = useCollection<HelpRequest>(requestsQuery);
+  const prevRequestsRef = useRef<HelpRequest[]>([]);
+
+  useEffect(() => {
+    // Check if there are new requests with status 'new'
+    const newIncomingRequests = requests.filter(
+      (req) =>
+        req.status === 'new' &&
+        !prevRequestsRef.current.some((prevReq) => prevReq.id === req.id)
+    );
+
+    if (newIncomingRequests.length > 0) {
+      // Play notification sound
+      audioRef.current?.play().catch(error => {
+        // Autoplay might be blocked by the browser, we can log this if needed
+        console.log("Audio play failed: ", error);
+      });
+    }
+
+    // Update previous requests
+    prevRequestsRef.current = requests;
+  }, [requests]);
+
 
   const sortedRequests = useMemo(() => {
     return [...requests].sort((a, b) => {
