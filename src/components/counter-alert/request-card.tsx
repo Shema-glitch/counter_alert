@@ -12,11 +12,12 @@ import { Badge } from '@/components/ui/badge';
 import { BellRing, Check, CheckCheck, Send } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
+import type { Timestamp } from 'firebase/firestore';
 
 export type HelpRequest = {
   id: string;
   location: string;
-  timestamp: Date;
+  timestamp: Timestamp;
   status: 'new' | 'acknowledged' | 'resolved';
 };
 
@@ -27,7 +28,7 @@ type RequestCardProps = {
 };
 
 export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardProps) {
-  const timeAgo = formatDistanceToNow(request.timestamp, { addSuffix: true });
+  const timeAgo = request.timestamp ? formatDistanceToNow(request.timestamp.toDate(), { addSuffix: true }) : 'just now';
 
   const statusConfig = {
     new: {

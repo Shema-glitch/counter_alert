@@ -1,0 +1,9 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /help-requests/{requestId} {
+      allow read, write: if true; // Allows open access for demonstration purposes
+    }
+  }
+}

@@ -1,34 +1,74 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { ConciergeBell, AlertTriangle } from 'lucide-react';
 import { CountdownTimer } from './countdown-timer';
 import { AnimatedCheck } from '../icons/animated-check';
+import { addDoc, collection, getFirestore, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { useFirebase } from '@/firebase/provider';
+import type { HelpRequest } from './request-card';
 
 type Status = 'idle' | 'requested' | 'confirmed' | 'resolved';
 
 export default function TabletView() {
   const [status, setStatus] = useState<Status>('idle');
+  const [requestId, setRequestId] = useState<string | null>(null);
+
+  const { app } = useFirebase();
+  const firestore = useMemo(() => app && getFirestore(app), [app]);
+
+  useEffect(() => {
+    if (!firestore || !requestId) return;
+
+    const unsub = onSnapshot(doc(firestore, 'help-requests', requestId), (doc) => {
+      const request = doc.data() as HelpRequest;
+      if (request?.status === 'acknowledged') {
+        setStatus('confirmed');
+      }
+       if (request?.status === 'resolved') {
+        setStatus('resolved');
+      }
+    });
+
+    return () => unsub();
+
+  }, [firestore, requestId]);
+
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    if (status === 'requested') {
-      // Simulate staff acknowledging the request after 22 seconds
-      timer = setTimeout(() => {
-        setStatus('confirmed');
-      }, 22000);
-    } else if (status === 'confirmed') {
+    if (status === 'confirmed') {
       // Automatically reset after showing the confirmation message
       timer = setTimeout(() => {
         setStatus('idle');
+        setRequestId(null);
       }, 10000);
+    }
+     if (status === 'resolved') {
+      // Automatically reset after showing the resolved message
+      timer = setTimeout(() => {
+        setStatus('idle');
+        setRequestId(null);
+      }, 5000);
     }
     return () => clearTimeout(timer);
   }, [status]);
 
-  const handleRequestHelp = () => {
+  const handleRequestHelp = async () => {
+    if (!firestore) return;
     setStatus('requested');
+    try {
+        const docRef = await addDoc(collection(firestore, 'help-requests'), {
+            location: `Counter ${Math.floor(Math.random() * 5) + 1}`,
+            timestamp: serverTimestamp(),
+            status: 'new'
+        });
+        setRequestId(docRef.id);
+    } catch(e) {
+        console.error("Error adding document: ", e);
+        setStatus('idle');
+    }
   };
 
   const handleImmediateAssistance = () => {
@@ -44,9 +84,11 @@ export default function TabletView() {
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
             <CountdownTimer
-              duration={20}
+              duration={60}
               onComplete={() => {
-                /* Countdown finished, waiting for confirmation */
+                if (status === 'requested') {
+                    // If still in requested state after countdown, maybe show a different message
+                }
               }}
             />
             <h2 className="mt-8 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
@@ -55,7 +97,7 @@ export default function TabletView() {
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
               We've notified our staff. Someone will be with you shortly.
             </p>
-            <Button variant="link" className="mt-6 text-base text-muted-foreground" onClick={handleImmediateAssistance}>
+             <Button variant="link" className="mt-6 text-base text-muted-foreground" onClick={handleImmediateAssistance}>
               <AlertTriangle className="mr-2 h-5 w-5" />
               If you need help right away tap here for immediate assistance.
             </Button>
@@ -69,10 +111,25 @@ export default function TabletView() {
           >
             <AnimatedCheck className="w-32 h-32 text-primary" />
             <h2 className="mt-6 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
-              Your assistant is here!
+              Assistant on the way!
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              Thank you for your patience.
+              Our staff has acknowledged your request.
+            </p>
+          </div>
+        );
+       case 'resolved':
+        return (
+          <div
+            key="resolved"
+            className="flex flex-col items-center justify-center text-center animate-fade-in-up"
+          >
+            <AnimatedCheck className="w-32 h-32 text-primary" />
+            <h2 className="mt-6 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
+              All set!
+            </h2>
+            <p className="mt-4 max-w-md text-lg text-muted-foreground">
+              We hope you found the help you needed.
             </p>
           </div>
         );
