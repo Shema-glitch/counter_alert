@@ -102,11 +102,7 @@ export default function TabletView() {
           >
             <CountdownTimer
               duration={60}
-              onComplete={() => {
-                if (status === 'requested') {
-                  setStatus('waiting');
-                }
-              }}
+              onComplete={() => setStatus('waiting')}
             />
             <h2 className="mt-8 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
               Coming in a bit...
