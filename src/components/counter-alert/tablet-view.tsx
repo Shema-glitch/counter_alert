@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ConciergeBell, AlertTriangle } from 'lucide-react';
 import { CountdownTimer } from './countdown-timer';
 import { AnimatedCheck } from '../icons/animated-check';
-import { addDoc, collection, getFirestore, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, getFirestore, onSnapshot, serverTimestamp, doc } from 'firebase/firestore';
 import { useFirebase } from '@/firebase/provider';
 import type { HelpRequest } from './request-card';
 
