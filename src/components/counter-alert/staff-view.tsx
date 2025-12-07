@@ -13,6 +13,7 @@ import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, doc, getFirestore, updateDoc } from 'firebase/firestore';
 import { useFirebase } from '@/firebase/provider';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { RequestCardSkeleton } from './request-card-skeleton';
 
 export default function StaffView() {
   const { toast } = useToast();
@@ -120,13 +121,13 @@ export default function StaffView() {
     </div>
   );
 
-  if (loading) {
-    return (
-      <div className="mt-12 text-center">
-        <p className="text-muted-foreground">Loading requests...</p>
-      </div>
-    );
-  }
+  const RequestSkeletonList = () => (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {[...Array(4)].map((_, i) => (
+        <RequestCardSkeleton key={i} />
+      ))}
+    </div>
+  );
 
   return (
     <Tabs defaultValue="new" className="flex flex-col">
@@ -137,19 +138,21 @@ export default function StaffView() {
             variant={newRequests.length > 0 ? 'destructive' : 'secondary'}
             className="ml-2"
           >
-            {newRequests.length}
+            {loading ? '...' : newRequests.length}
           </Badge>
         </TabsTrigger>
         <TabsTrigger value="acknowledged">
           Active
           <Badge variant="secondary" className="ml-2">
-            {acknowledgedRequests.length}
+            {loading ? '...' : acknowledgedRequests.length}
           </Badge>
         </TabsTrigger>
         <TabsTrigger value="resolved">Resolved</TabsTrigger>
       </TabsList>
       <TabsContent value="new" className="mt-4">
-        {newRequests.length > 0 ? (
+        {loading ? (
+          <RequestSkeletonList />
+        ) : newRequests.length > 0 ? (
           <RequestList requests={newRequests} />
         ) : (
           <div className="mt-12 text-center">
@@ -158,7 +161,9 @@ export default function StaffView() {
         )}
       </TabsContent>
       <TabsContent value="acknowledged" className="mt-4">
-        {acknowledgedRequests.length > 0 ? (
+       {loading ? (
+          <RequestSkeletonList />
+        ) : acknowledgedRequests.length > 0 ? (
           <RequestList requests={acknowledgedRequests} />
         ) : (
           <div className="mt-12 text-center">
@@ -170,7 +175,7 @@ export default function StaffView() {
         {resolvedRequests.length > 0 ? (
           <RequestList requests={resolvedRequests} />
         ) : (
-          <div className="mt-12 text-center">
+          !loading && <div className="mt-12 text-center">
             <p className="text-muted-foreground">No resolved requests yet.</p>
           </div>
         )}

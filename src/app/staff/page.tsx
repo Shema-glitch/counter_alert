@@ -16,7 +16,6 @@ export default function StaffPage() {
               alt="SOHO Fitness Logo"
               width={40}
               height={28}
-              className="invert"
             />
             <h1 className="text-xl font-bold uppercase tracking-tight text-foreground">
               SOHO Fitness
