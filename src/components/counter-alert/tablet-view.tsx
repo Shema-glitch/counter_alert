@@ -56,8 +56,7 @@ export default function TabletView() {
   }, [status]);
 
   const createHelpRequest = async (priority: Priority) => {
-    if (!firestore) return;
-    setStatus('requested');
+    if (!firestore) return null;
     try {
       const docRef = await addDoc(collection(firestore, 'help-requests'), {
         location: `Counter ${Math.floor(Math.random() * 5) + 1}`,
@@ -74,8 +73,9 @@ export default function TabletView() {
     }
   };
   
-  const handleRequestHelp = () => {
-    createHelpRequest('normal');
+  const handleRequestHelp = async () => {
+    setStatus('requested');
+    await createHelpRequest('normal');
   };
 
   const handleImmediateAssistance = async () => {
@@ -101,11 +101,11 @@ export default function TabletView() {
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
             <CountdownTimer
-              duration={60}
+              duration={20}
               onComplete={() => setStatus('waiting')}
             />
             <h2 className="mt-8 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
-              Coming in a bit...
+              Coming right away...
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
               We've notified our staff. Someone will be with you shortly.
@@ -113,7 +113,7 @@ export default function TabletView() {
             <Button
               variant="outline"
               size="lg"
-              className="mt-8 border-primary text-primary hover:bg-primary/5 hover:text-primary"
+              className="mt-8 border-accent text-accent-foreground bg-accent/10 hover:bg-accent/20"
               onClick={handleImmediateAssistance}
             >
               <AlertTriangle className="mr-2 h-5 w-5" />
@@ -142,9 +142,9 @@ export default function TabletView() {
             key="confirmed"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
-            <AnimatedCheck className="w-32 h-32 text-primary" />
+            <AnimatedCheck className="w-32 h-32 text-accent" />
             <h2 className="mt-6 text-4xl font-bold tracking-tight text-foreground/90 sm:text-5xl md:text-6xl">
-              Assistant on the way!
+              He's here!
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
               Our staff has acknowledged your request.
@@ -175,7 +175,7 @@ export default function TabletView() {
           >
             <Button
               onClick={handleRequestHelp}
-              className="relative w-64 h-64 rounded-full bg-primary/20 text-primary shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-primary/30"
+              className="relative w-64 h-64 rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-primary/90"
               style={{ animation: 'pulse-light 2.5s infinite' }}
             >
               <div className="flex flex-col items-center">
