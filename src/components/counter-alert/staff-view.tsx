@@ -19,12 +19,14 @@ export default function StaffView() {
   const { app } = useFirebase();
   const firestore = useMemo(() => app && getFirestore(app), [app]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  
+
   // Preload the audio to avoid delays
   useEffect(() => {
     if (typeof Audio !== 'undefined') {
-        audioRef.current = new Audio('https://cdn.freesound.org/previews/242/242857_4284969-lq.mp3');
-        audioRef.current.load();
+      audioRef.current = new Audio(
+        'https://cdn.freesound.org/previews/242/242857_4284969-lq.mp3'
+      );
+      audioRef.current.load();
     }
   }, []);
 
@@ -33,7 +35,8 @@ export default function StaffView() {
     return collection(firestore, 'help-requests');
   }, [firestore]);
 
-  const { data: requests = [], loading } = useCollection<HelpRequest>(requestsQuery);
+  const { data: requests = [], loading } =
+    useCollection<HelpRequest>(requestsQuery);
   const prevRequestsRef = useRef<HelpRequest[]>([]);
 
   useEffect(() => {
@@ -46,25 +49,28 @@ export default function StaffView() {
 
     if (newIncomingRequests.length > 0) {
       // Play notification sound
-      audioRef.current?.play().catch(error => {
+      audioRef.current?.play().catch((error) => {
         // Autoplay might be blocked by the browser, we can log this if needed
-        console.log("Audio play failed: ", error);
+        console.log('Audio play failed: ', error);
       });
+
+      // Vibrate for notification
+      if ('vibrate' in navigator) {
+        navigator.vibrate([200, 100, 200, 100, 200]); // Vibrate pattern: Vibrate, Pause, Vibrate, Pause, Vibrate
+      }
     }
 
     // Update previous requests
     prevRequestsRef.current = requests;
   }, [requests]);
 
-
   const sortedRequests = useMemo(() => {
     return [...requests].sort((a, b) => {
-        const aTimestamp = a.timestamp?.toMillis() || 0;
-        const bTimestamp = b.timestamp?.toMillis() || 0;
-        return bTimestamp - aTimestamp;
+      const aTimestamp = a.timestamp?.toMillis() || 0;
+      const bTimestamp = b.timestamp?.toMillis() || 0;
+      return bTimestamp - aTimestamp;
     });
   }, [requests]);
-
 
   const handleAcknowledge = async (requestId: string) => {
     if (!firestore) return;
@@ -111,9 +117,11 @@ export default function StaffView() {
   );
 
   if (loading) {
-     return <div className="mt-12 text-center">
-            <p className="text-muted-foreground">Loading requests...</p>
-          </div>
+    return (
+      <div className="mt-12 text-center">
+        <p className="text-muted-foreground">Loading requests...</p>
+      </div>
+    );
   }
 
   return (
