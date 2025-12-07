@@ -57,7 +57,7 @@ export default function TabletView() {
             </p>
             <Button variant="link" className="mt-6 text-base text-muted-foreground" onClick={handleImmediateAssistance}>
               <AlertTriangle className="mr-2 h-5 w-5" />
-              In a rush? Tap here for immediate assistance.
+              If you need help right away tap here for immediate assistance.
             </Button>
           </div>
         );
