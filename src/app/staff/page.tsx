@@ -16,13 +16,13 @@ export default function StaffPage() {
               height={28}
               className="filter invert"
             />
+             <h1 className="text-xl font-bold tracking-tight text-foreground uppercase">
+              SOHO Fitness
+            </h1>
           </Link>
-          <h1 className="text-xl font-bold tracking-tight text-foreground uppercase">
-            SOHO Fitness{' '}
-            <span className="font-medium text-muted-foreground">
-              Staff Panel
-            </span>
-          </h1>
+          <span className="font-medium text-muted-foreground text-xl">
+            Staff Panel
+          </span>
         </div>
         <div className="flex items-center gap-4">
           <nav className="hidden items-center gap-4 text-sm md:flex">

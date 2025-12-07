@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { useFirebase } from '@/firebase/provider';
 import type { HelpRequest } from './request-card';
+import Image from 'next/image';
 
 type Status = 'idle' | 'requested' | 'confirmed' | 'resolved' | 'waiting';
 type Priority = 'normal' | 'urgent';
@@ -216,6 +217,17 @@ export default function TabletView() {
   };
 
   return (
-    <div className="flex items-center justify-center p-4">{renderContent()}</div>
+    <div className="relative flex flex-col h-full w-full items-center justify-center p-4">
+       <div className="absolute top-8 left-8">
+          <Image
+            src="https://static.wixstatic.com/media/168c57_a4e7bdbeeac2415b87f9acb365a6038b~mv2.png/v1/fill/w_81,h_57,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/168c57_a4e7bdbeeac2415b87f9acb365a6038b~mv2.png"
+            alt="SOHO Fitness Logo"
+            width={60}
+            height={42}
+            className="filter invert"
+          />
+      </div>
+      {renderContent()}
+    </div>
   );
 }
