@@ -3,6 +3,13 @@
 import { useState, useEffect } from 'react';
 import { RequestCard, type HelpRequest } from './request-card';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 
 const initialRequests: HelpRequest[] = [
   {
@@ -68,7 +75,7 @@ export default function StaffView() {
       });
     }
   };
-  
+
   const handleResolve = (requestId: string) => {
     setRequests((prevRequests) =>
       prevRequests.map((req) =>
@@ -77,33 +84,78 @@ export default function StaffView() {
     );
   };
 
-  const newRequests = requests.filter(req => req.status === 'new');
-  const otherRequests = requests.filter(req => req.status !== 'new');
+  const newRequests = requests.filter((req) => req.status === 'new');
+  const acknowledgedRequests = requests.filter(
+    (req) => req.status === 'acknowledged'
+  );
+  const resolvedRequests = requests.filter(
+    (req) => req.status === 'resolved'
+  );
+
+  const RequestList = ({
+    requests: requestList,
+  }: {
+    requests: HelpRequest[];
+  }) => (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {requestList.map((request) => (
+        <RequestCard
+          key={request.id}
+          request={request}
+          onAcknowledge={handleAcknowledge}
+          onResolve={handleResolve}
+        />
+      ))}
+    </div>
+  );
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <h2 className="text-xl font-bold mb-4">New Requests</h2>
+    <Tabs defaultValue="new" className="flex flex-col">
+      <TabsList className="self-start">
+        <TabsTrigger value="new">
+          New
+          <Badge
+            variant={newRequests.length > 0 ? 'destructive' : 'secondary'}
+            className="ml-2"
+          >
+            {newRequests.length}
+          </Badge>
+        </TabsTrigger>
+        <TabsTrigger value="acknowledged">
+          Active
+          <Badge variant="secondary" className="ml-2">
+            {acknowledgedRequests.length}
+          </Badge>
+        </TabsTrigger>
+        <TabsTrigger value="resolved">Resolved</TabsTrigger>
+      </TabsList>
+      <TabsContent value="new" className="mt-4">
         {newRequests.length > 0 ? (
-           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-             {newRequests.map((request) => (
-              <RequestCard key={request.id} request={request} onAcknowledge={handleAcknowledge} onResolve={handleResolve} />
-            ))}
-          </div>
+          <RequestList requests={newRequests} />
         ) : (
-          <div className="text-center py-12 px-4 border-2 border-dashed rounded-lg">
-            <p className="text-muted-foreground">No new help requests at the moment.</p>
+          <div className="mt-12 text-center">
+            <p className="text-muted-foreground">No new help requests.</p>
           </div>
         )}
-      </div>
-       <div>
-        <h2 className="text-xl font-bold mb-4">Active & Resolved</h2>
-         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {otherRequests.map((request) => (
-            <RequestCard key={request.id} request={request} onAcknowledge={handleAcknowledge} onResolve={handleResolve}/>
-          ))}
-        </div>
-      </div>
-    </div>
+      </TabsContent>
+      <TabsContent value="acknowledged" className="mt-4">
+        {acknowledgedRequests.length > 0 ? (
+          <RequestList requests={acknowledgedRequests} />
+        ) : (
+          <div className="mt-12 text-center">
+            <p className="text-muted-foreground">No active requests.</p>
+          </div>
+        )}
+      </TabsContent>
+      <TabsContent value="resolved" className="mt-4">
+        {resolvedRequests.length > 0 ? (
+          <RequestList requests={resolvedRequests} />
+        ) : (
+          <div className="mt-12 text-center">
+            <p className="text-muted-foreground">No resolved requests yet.</p>
+          </div>
+        )}
+      </TabsContent>
+    </Tabs>
   );
 }

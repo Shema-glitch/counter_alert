@@ -34,7 +34,7 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
       variant: 'destructive',
       text: 'New',
       icon: <BellRing className="mr-2 h-4 w-4" />,
-      cardClass: 'border-primary/50 bg-primary/5',
+      cardClass: 'border-primary bg-primary/5 shadow-lg shadow-primary/10',
     },
     acknowledged: {
       variant: 'default',
@@ -46,7 +46,7 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
       variant: 'secondary',
       text: 'Resolved',
       icon: <CheckCheck className="mr-2 h-4 w-4" />,
-      cardClass: 'bg-muted/50 border-transparent',
+      cardClass: 'bg-muted/50 border-dashed',
     },
   };
 
@@ -56,7 +56,7 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
     <Card className={cn('flex flex-col transition-all', currentStatus.cardClass)}>
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
-          <span>{request.location}</span>
+          <span className="font-bold text-lg">{request.location}</span>
           <Badge variant={currentStatus.variant} className="capitalize">
             {currentStatus.icon}
             {currentStatus.text}
