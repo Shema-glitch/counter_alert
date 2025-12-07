@@ -114,6 +114,13 @@ export default function TabletView() {
             key="requested"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
+            <Image
+              src="/images/sogo_2(1).png"
+              alt="SOHO Fitness Logo"
+              width={100}
+              height={70}
+              className="mb-8"
+            />
             <CountdownTimer
               duration={20}
               onComplete={() => setStatus('waiting')}
@@ -142,6 +149,13 @@ export default function TabletView() {
             key="waiting"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
+            <Image
+              src="/images/sogo_2(1).png"
+              alt="SOHO Fitness Logo"
+              width={100}
+              height={70}
+              className="mb-8"
+            />
             <UserCheck className="w-32 h-32 text-primary animate-pulse" />
             <h2 className="mt-6 text-4xl font-bold tracking-tight uppercase sm:text-5xl md:text-6xl">
               Waiting for assistance
@@ -167,6 +181,13 @@ export default function TabletView() {
             key="confirmed"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
+             <Image
+              src="/images/sogo_2(1).png"
+              alt="SOHO Fitness Logo"
+              width={100}
+              height={70}
+              className="mb-8"
+            />
             <AnimatedCheck className="w-32 h-32 text-primary" />
             <h2 className="mt-6 text-4xl font-bold tracking-tight uppercase sm:text-5xl md:text-6xl">
               Help is on the way!
@@ -182,6 +203,13 @@ export default function TabletView() {
             key="resolved"
             className="flex flex-col items-center justify-center text-center animate-fade-in-up"
           >
+             <Image
+              src="/images/sogo_2(1).png"
+              alt="SOHO Fitness Logo"
+              width={100}
+              height={70}
+              className="mb-8"
+            />
             <AnimatedCheck className="w-32 h-32 text-primary" />
             <h2 className="mt-6 text-4xl font-bold tracking-tight uppercase sm:text-5xl md:text-6xl">
               All set!
@@ -225,15 +253,6 @@ export default function TabletView() {
 
   return (
     <div className="relative flex flex-col h-full w-full items-center justify-center p-4">
-      {status !== 'idle' && (
-         <Image
-            src="/images/sogo_2(1).png"
-            alt="SOHO Fitness Logo"
-            width={100}
-            height={70}
-            className="absolute top-8"
-          />
-      )}
       {renderContent()}
     </div>
   );
