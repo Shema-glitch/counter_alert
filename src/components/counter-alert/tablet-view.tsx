@@ -203,7 +203,7 @@ export default function TabletView() {
               alt="SOHO Fitness Logo"
               width={100}
               height={70}
-              className="mb-8 filter invert"
+              className="mb-8"
             />
             <Button
               onClick={handleRequestHelp}
@@ -211,7 +211,7 @@ export default function TabletView() {
               style={{ animation: 'pulse-light 2.5s infinite' }}
             >
               <div className="flex flex-col items-center">
-                <Dumbbell className="h-36 w-36" />
+                <Dumbbell className="h-56 w-56" />
                 <span className="mt-4 text-4xl font-bold uppercase">Need Help?</span>
               </div>
             </Button>
@@ -225,6 +225,15 @@ export default function TabletView() {
 
   return (
     <div className="relative flex flex-col h-full w-full items-center justify-center p-4">
+      {status !== 'idle' && (
+         <Image
+            src="/images/sogo_2(1).png"
+            alt="SOHO Fitness Logo"
+            width={100}
+            height={70}
+            className="absolute top-8"
+          />
+      )}
       {renderContent()}
     </div>
   );
