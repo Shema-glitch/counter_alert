@@ -12,11 +12,13 @@ import {
   onSnapshot,
   serverTimestamp,
   doc,
+  updateDoc,
 } from 'firebase/firestore';
 import { useFirebase } from '@/firebase/provider';
 import type { HelpRequest } from './request-card';
 
 type Status = 'idle' | 'requested' | 'confirmed' | 'resolved' | 'waiting';
+type Priority = 'normal' | 'urgent';
 
 export default function TabletView() {
   const [status, setStatus] = useState<Status>('idle');
@@ -43,24 +45,17 @@ export default function TabletView() {
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    if (status === 'confirmed') {
-      // Automatically reset after showing the confirmation message
+    if (status === 'confirmed' || status === 'resolved') {
+      const resetTime = status === 'confirmed' ? 10000 : 5000;
       timer = setTimeout(() => {
         setStatus('idle');
         setRequestId(null);
-      }, 10000);
-    }
-    if (status === 'resolved') {
-      // Automatically reset after showing the resolved message
-      timer = setTimeout(() => {
-        setStatus('idle');
-        setRequestId(null);
-      }, 5000);
+      }, resetTime);
     }
     return () => clearTimeout(timer);
   }, [status]);
 
-  const handleRequestHelp = async () => {
+  const createHelpRequest = async (priority: Priority) => {
     if (!firestore) return;
     setStatus('requested');
     try {
@@ -68,15 +63,32 @@ export default function TabletView() {
         location: `Counter ${Math.floor(Math.random() * 5) + 1}`,
         timestamp: serverTimestamp(),
         status: 'new',
+        priority: priority,
       });
       setRequestId(docRef.id);
+      return docRef.id;
     } catch (e) {
       console.error('Error adding document: ', e);
       setStatus('idle');
+      return null;
     }
   };
+  
+  const handleRequestHelp = () => {
+    createHelpRequest('normal');
+  };
 
-  const handleImmediateAssistance = () => {
+  const handleImmediateAssistance = async () => {
+    if (!firestore) return;
+    if (requestId) {
+      // If a 'normal' request is already in flight, upgrade it to 'urgent'
+      const requestDoc = doc(firestore, 'help-requests', requestId);
+      await updateDoc(requestDoc, { priority: 'urgent' });
+    } else {
+      // Otherwise, create a new 'urgent' request
+      await createHelpRequest('urgent');
+    }
+    // We can show immediate confirmation for urgent requests
     setStatus('confirmed');
   };
 
@@ -105,7 +117,7 @@ export default function TabletView() {
             <Button
               variant="outline"
               size="lg"
-              className="mt-8"
+              className="mt-8 border-primary text-primary hover:bg-primary/5 hover:text-primary"
               onClick={handleImmediateAssistance}
             >
               <AlertTriangle className="mr-2 h-5 w-5" />

@@ -17,10 +17,27 @@
         "status": {
           "type": "string",
           "description": "The status of the help request.",
-          "enum": ["new", "acknowledged", "resolved"]
+          "enum": [
+            "new",
+            "acknowledged",
+            "resolved"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "description": "The priority of the help request.",
+          "enum": [
+            "normal",
+            "urgent"
+          ]
         }
       },
-      "required": ["location", "timestamp", "status"]
+      "required": [
+        "location",
+        "timestamp",
+        "status",
+        "priority"
+      ]
     }
   },
   "auth": {

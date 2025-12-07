@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { BellRing, Check, CheckCheck, Send } from 'lucide-react';
+import { AlertTriangle, BellRing, Check, CheckCheck, Send } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Timestamp } from 'firebase/firestore';
@@ -19,6 +19,7 @@ export type HelpRequest = {
   location: string;
   timestamp: Timestamp;
   status: 'new' | 'acknowledged' | 'resolved';
+  priority: 'normal' | 'urgent';
 };
 
 type RequestCardProps = {
@@ -30,12 +31,14 @@ type RequestCardProps = {
 export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardProps) {
   const timeAgo = request.timestamp ? formatDistanceToNow(request.timestamp.toDate(), { addSuffix: true }) : 'just now';
 
+  const isUrgent = request.priority === 'urgent';
+
   const statusConfig = {
     new: {
-      variant: 'destructive',
+      variant: isUrgent ? 'destructive' : 'default',
       text: 'New',
       icon: <BellRing className="mr-2 h-4 w-4" />,
-      cardClass: 'border-primary bg-primary/5 shadow-lg shadow-primary/10',
+      cardClass: isUrgent ? 'border-destructive bg-destructive/5 shadow-lg shadow-destructive/20' : 'border-primary bg-primary/5 shadow-lg shadow-primary/10',
     },
     acknowledged: {
       variant: 'default',
@@ -58,10 +61,18 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <span className="font-bold text-lg">{request.location}</span>
-          <Badge variant={currentStatus.variant} className="capitalize">
-            {currentStatus.icon}
-            {currentStatus.text}
-          </Badge>
+           <div className='flex items-center gap-2'>
+            {isUrgent && request.status === 'new' && (
+              <Badge variant="destructive" className="capitalize animate-pulse">
+                <AlertTriangle className="mr-2 h-4 w-4" />
+                Urgent
+              </Badge>
+            )}
+            <Badge variant={currentStatus.variant} className="capitalize">
+              {currentStatus.icon}
+              {currentStatus.text}
+            </Badge>
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-grow">
@@ -72,6 +83,7 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
           <Button
             className="w-full"
             onClick={() => onAcknowledge(request.id)}
+            variant={isUrgent ? 'destructive' : 'default'}
           >
             <Send className="mr-2 h-4 w-4" />
             Acknowledge
