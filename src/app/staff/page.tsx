@@ -1,3 +1,5 @@
+'use client';
+
 import StaffView from '@/components/counter-alert/staff-view';
 import { ThemeToggle } from '@/components/theme-toggle';
 import Image from 'next/image';
@@ -14,13 +16,13 @@ export default function StaffPage() {
               alt="SOHO Fitness Logo"
               width={40}
               height={28}
-              className="filter invert"
+              className="invert"
             />
-             <h1 className="text-xl font-bold tracking-tight text-foreground uppercase">
+            <h1 className="text-xl font-bold uppercase tracking-tight text-foreground">
               SOHO Fitness
             </h1>
           </Link>
-          <span className="font-medium text-muted-foreground text-xl">
+          <span className="text-xl font-medium text-muted-foreground">
             Staff Panel
           </span>
         </div>

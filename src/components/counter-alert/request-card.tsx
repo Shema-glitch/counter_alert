@@ -28,8 +28,14 @@ type RequestCardProps = {
   onResolve: (id: string) => void;
 };
 
-export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardProps) {
-  const timeAgo = request.timestamp ? formatDistanceToNow(request.timestamp.toDate(), { addSuffix: true }) : 'just now';
+export function RequestCard({
+  request,
+  onAcknowledge,
+  onResolve,
+}: RequestCardProps) {
+  const timeAgo = request.timestamp
+    ? formatDistanceToNow(request.timestamp.toDate(), { addSuffix: true })
+    : 'just now';
 
   const isUrgent = request.priority === 'urgent';
 
@@ -38,7 +44,9 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
       variant: isUrgent ? 'destructive' : 'default',
       text: 'New',
       icon: <BellRing className="mr-2 h-4 w-4" />,
-      cardClass: isUrgent ? 'border-destructive bg-destructive/5 shadow-lg shadow-destructive/20' : 'border-primary bg-primary/5 shadow-lg shadow-primary/10',
+      cardClass: isUrgent
+        ? 'border-destructive bg-destructive/5 shadow-lg shadow-destructive/20 animate-pulse'
+        : 'border-primary bg-primary/5 shadow-lg shadow-primary/10',
     },
     acknowledged: {
       variant: 'default',
@@ -57,13 +65,18 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
   const currentStatus = statusConfig[request.status];
 
   return (
-    <Card className={cn('flex flex-col transition-all', currentStatus.cardClass)}>
+    <Card
+      className={cn(
+        'flex flex-col transition-all',
+        currentStatus.cardClass
+      )}
+    >
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <span className="font-bold text-lg">{request.location}</span>
-           <div className='flex items-center gap-2'>
+        <CardTitle className="flex items-start justify-between">
+          <span className="text-2xl font-bold">{request.location}</span>
+          <div className="flex shrink-0 items-center gap-2">
             {isUrgent && request.status === 'new' && (
-              <Badge variant="destructive" className="capitalize animate-pulse">
+              <Badge variant="destructive" className="capitalize">
                 <AlertTriangle className="mr-2 h-4 w-4" />
                 Urgent
               </Badge>
@@ -90,17 +103,19 @@ export function RequestCard({ request, onAcknowledge, onResolve }: RequestCardPr
           </Button>
         )}
         {request.status === 'acknowledged' && (
-            <Button
-              className="w-full"
-              variant="secondary"
-              onClick={() => onResolve(request.id)}
-            >
-              <CheckCheck className="mr-2 h-4 w-4" />
-              Mark as Resolved
-            </Button>
+          <Button
+            className="w-full"
+            variant="secondary"
+            onClick={() => onResolve(request.id)}
+          >
+            <CheckCheck className="mr-2 h-4 w-4" />
+            Mark as Resolved
+          </Button>
         )}
         {request.status === 'resolved' && (
-           <p className="text-sm text-muted-foreground w-full text-center">Completed.</p>
+          <p className="w-full text-center text-sm text-muted-foreground">
+            Completed.
+          </p>
         )}
       </CardFooter>
     </Card>
